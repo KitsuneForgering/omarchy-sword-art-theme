@@ -8,7 +8,8 @@ Omarchy 3 and older use a different shell stack and are not supported.
 | 4.0.3-1 | Tested | Reference version for `shell.toml`; interface screenshots in the README were captured here. |
 | 4.0.4-1 | Tested | `tests/validate-config.py`'s schema matches the installed `Commons/{Color,Style,Border}.qml` source. This theme now also sets the `[polkit]`, `[lock]`, and `[image-picker]` surface tokens Omarchy added since 4.0.3, giving those surfaces the carbon/cyan treatment too. |
 | 4.1.x | Not tested | No access to a 4.1 install to verify against. |
-| 4.2.x and newer | Not tested | |
+| 4.2.x to 4.5.x | Not tested | |
+| 4.6.0-1 | Checked | `tests/validate-theme.sh` and `omarchy agent look theme`. `icons.theme` is no longer read, so it was removed. |
 
 ## What "compatible" means here
 

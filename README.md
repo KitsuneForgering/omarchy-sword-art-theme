@@ -66,8 +66,12 @@ which Omarchy versions have actually been checked.
 Check your installed version with `omarchy version`, then install:
 
 ```bash
-omarchy theme install https://github.com/KitsuneSemCalda/Sword-Art-Omarchy
+omarchy theme install https://github.com/KitsuneForgering/omarchy-sword-art-theme
 ```
+
+Omarchy derives the name `sword-art` from this URL. Its installer replaces an
+existing theme directory with that name; back up any local changes before
+reinstalling.
 
 On Omarchy 4.6, menu and application grid surfaces use `[menu]`; the theme
 also supplies `[launcher]` values matching the current template. Machine-wide

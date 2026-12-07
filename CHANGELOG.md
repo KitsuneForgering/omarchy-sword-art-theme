@@ -4,6 +4,14 @@ Notable changes to this theme, newest first. Versions before 0.4.0 were
 informal milestones for readability, not `git tag` references; `0.4.0`
 is this project's first tagged release.
 
+## Unreleased
+
+- Add two AI-generated, Aincrad-inspired landscapes with static versions,
+  interface-inspired intros, and optional ambient animation loops.
+- Match animated effects to the artwork on 4:3, 16:9 and wider displays.
+- Update shell tokens for Omarchy 4.6 and soften supported app icon colors.
+- Document artwork provenance, motion behavior, display crops and design sources.
+
 ## 0.5.0 — 2026-12-04
 
 - Updated for Omarchy 4.6, which no longer reads `icons.theme`: themes ship

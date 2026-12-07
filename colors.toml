@@ -29,3 +29,14 @@ bright_green = "#6dffc0"
 bright_cyan = "#7dfaff"
 bright_blue = "#7aaeff"
 bright_magenta = "#dca3ff"
+
+# Omarchy 4.6 app icon roles: muted steel/cyan and rose, while retaining the
+# brighter Link Start accent for controls and terminal output.
+icon_main = "#3b8998"
+icon_main_end = "#367c89"
+icon_mark = "#a26178"
+icon_paper = "#becbd1"
+icon_body = "#202b35"
+icon_edge = "#607987"
+icon_ink = "#53656e"
+icon_shadow = "#070c12"

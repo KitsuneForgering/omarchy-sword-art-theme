@@ -64,10 +64,12 @@ required_files=(
   unlock.png
   preview.png
   preview-unlock.png
-  backgrounds/1-ember.png
-  backgrounds/2-horizon.png
-  backgrounds/3-void.png
-  backgrounds/omarchy.png
+  backgrounds/1-terraco.png
+  backgrounds/2-floresta.png
+  backgrounds/intros/1-terraco.mp4
+  backgrounds/intros/2-floresta.mp4
+  backgrounds/3-terraco-animado.mp4
+  backgrounds/4-floresta-animado.mp4
 )
 
 for path in "${required_files[@]}"; do
@@ -103,13 +105,34 @@ python3 tests/validate-config.py
 pass "TOML syntax and shell surface values are valid"
 
 shopt -s nullglob
-backgrounds=(backgrounds/*.png)
-(( ${#backgrounds[@]} >= 3 )) || fail "theme must contain at least 3 background PNGs"
-
+backgrounds=(backgrounds/*.png backgrounds/*.jpg backgrounds/*.jpeg)
+(( ${#backgrounds[@]} == 2 )) || fail "theme must contain exactly 2 still backgrounds"
 for path in "${backgrounds[@]}"; do
-  check_png "$path" 3840x2160 opaque
+  read -r width height < <(identify -quiet -format '%w %h\n' -- "$path") || fail "cannot read image: $path"
+  (( width >= 1920 && height >= 1080 )) || fail "$path is smaller than 1920x1080"
 done
-pass "all background PNGs are valid opaque 4K images"
+pass "all backgrounds are at least 1920x1080"
+
+# The shell matches a still with an intro of the same basename. Every still
+# has one, and its continuous video is selectable independently. Omarchy has
+# no video metadata tool dependency; when ffprobe is available, additionally
+# confirm these files advertise an H.264 video stream.
+for still in "${backgrounds[@]}"; do
+  stem=${still##*/}
+  stem=${stem%.*}
+  require_file "backgrounds/intros/$stem.mp4"
+done
+videos=(backgrounds/*.mp4 backgrounds/intros/*.mp4)
+(( ${#videos[@]} == 4 )) || fail "theme must contain two loops and two intros"
+for video in "${videos[@]}"; do
+  [[ -s "$video" ]] || fail "$video is empty"
+  if command -v ffprobe >/dev/null 2>&1; then
+    codec=$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name \
+      -of default=noprint_wrappers=1:nokey=1 "$video") || fail "cannot read $video"
+    [[ "$codec" == h264 ]] || fail "$video must contain H.264 video"
+  fi
+done
+pass "each still has an intro and the animated backgrounds have video streams"
 
 check_png preview.png 1800x1012 opaque
 check_png preview-unlock.png 1920x1080 opaque

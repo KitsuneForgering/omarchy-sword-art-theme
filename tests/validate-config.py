@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Validate this theme's supported subset of Omarchy 4 shell tokens.
 
-Reference: Omarchy 4.0.4-1 Commons/{Color,Style,Border}.qml.
+Reference: Omarchy 4.6.0-1 default/themed/shell.toml.tpl and
+Commons/{Color,Style,Border}.qml.
 This is a package contract, not a complete Omarchy schema. Extend it when
 intentionally adding supported tokens; unknown keys otherwise hide typos.
 """
@@ -34,6 +35,7 @@ SCHEMA = {
     "notifications": SURFACE | {"countdown"},
     "tooltip": SURFACE,
     "menu": MENU,
+    "launcher": MENU - {"border-width"},
     # polkit/lock share one border-alpha across border/border-active/border-error
     # (three mutually exclusive states), so there is no per-state -alpha key.
     "polkit": {
@@ -46,7 +48,7 @@ SCHEMA = {
         "selection", "selection-alpha",
     },
     "image-picker": {
-        "scrim", "scrim-alpha", "text", "selected-border",
+        "text", "selected-border",
         "selected-border-alpha", "unselected-border", "unselected-border-alpha",
     },
 }
@@ -86,6 +88,7 @@ SHELL_TEXT_PAIRS = [
     (("notifications", "text"), ("notifications", "background")),
     (("tooltip", "text"), ("tooltip", "background")),
     (("menu", "text"), ("menu", "background")),
+    (("launcher", "text"), ("launcher", "background")),
     (("polkit", "text"), ("polkit", "background")),
     (("polkit", "text-error"), ("polkit", "background")),
     (("lock", "text"), ("lock", "background")),
@@ -125,11 +128,23 @@ def _check_contrast(label, fg_hex, bg_hex, minimum):
     if ratio < minimum:
         raise ValueError(
             f"{label}: {fg_hex} on {bg_hex} is {ratio:.2f}:1, "
-            f"below the {minimum}:1 WCAG AA text minimum"
+            f"below the required {minimum}:1 minimum"
         )
 
 
 def validate_contrast(colors, shell):
+    # Omarchy 4.6 renders app-icon geometry using these independent palette
+    # roles. Keep adjacent shapes distinguishable without making them neon.
+    icon_pairs = (("icon_main", "icon_body"), ("icon_main_end", "icon_body"),
+                  ("icon_mark", "icon_body"), ("icon_paper", "icon_body"),
+                  ("icon_ink", "icon_paper"))
+    icon_roles = {key for pair in icon_pairs for key in pair} | {"icon_edge", "icon_shadow"}
+    for key in icon_roles:
+        if not isinstance(colors.get(key), str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", colors[key]):
+            raise ValueError(f"colors.toml {key} must be a #RRGGBB color")
+    for foreground, background in icon_pairs:
+        _check_contrast(f"colors.toml {foreground}/{background}", colors[foreground], colors[background], 3.0)
+
     for fg, bg in COLOR_TEXT_PAIRS:
         _check_contrast(f"colors.toml {fg}/{bg}", colors[fg], colors[bg], TEXT_CONTRAST_MIN)
 
@@ -139,18 +154,18 @@ def validate_contrast(colors, shell):
             label, shell[fg_section][fg_key], shell[bg_section][bg_key], TEXT_CONTRAST_MIN
         )
 
-    # The menu's selected state is a translucent highlight over the menu's
-    # own background, so its effective color can be computed exactly.
-    menu = shell["menu"]
-    effective_selected_bg = blend(
-        menu["selected-background"], menu["selected-background-alpha"], menu["background"]
-    )
-    _check_contrast(
-        "shell.toml menu.selected-text/menu.selected-background",
-        menu["selected-text"],
-        effective_selected_bg,
-        TEXT_CONTRAST_MIN,
-    )
+    # Selected-state highlights are translucent over their own surfaces.
+    for section in ("menu", "launcher"):
+        surface = shell[section]
+        effective_selected_bg = blend(
+            surface["selected-background"], surface["selected-background-alpha"], surface["background"]
+        )
+        _check_contrast(
+            f"shell.toml {section}.selected-text/{section}.selected-background",
+            surface["selected-text"],
+            effective_selected_bg,
+            TEXT_CONTRAST_MIN,
+        )
 
 
 def validate_shell(data):

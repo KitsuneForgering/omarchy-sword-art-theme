@@ -1,25 +1,15 @@
 # Compatibility
 
-This theme targets **Omarchy 4 (Quattro)** and its Quickshell interface.
-Omarchy 3 and older use a different shell stack and are not supported.
+Sword Art Omarchy targets Omarchy 4 and the Quickshell interface. Omarchy 3
+and earlier are not supported.
 
-| Omarchy version | Status | Notes |
+| Omarchy version | Status | Evidence |
 |---|---|---|
-| 4.0.3-1 | Tested | Reference version for `shell.toml`; interface screenshots in the README were captured here. |
-| 4.0.4-1 | Tested | `tests/validate-config.py`'s schema matches the installed `Commons/{Color,Style,Border}.qml` source. This theme now also sets the `[polkit]`, `[lock]`, and `[image-picker]` surface tokens Omarchy added since 4.0.3, giving those surfaces the carbon/cyan treatment too. |
-| 4.1.x | Not tested | No access to a 4.1 install to verify against. |
-| 4.2.x to 4.5.x | Not tested | |
-| 4.6.0-1 | Checked | `tests/validate-theme.sh` and `omarchy agent look theme`. `icons.theme` is no longer read, so it was removed. |
+| 4.0.3–4.0.4 | Previously tested | Earlier shell configuration and screenshots. |
+| 4.1–4.5 | Not tested | |
+| 4.6.0-1 | Configuration checked | Compared against the installed shell template and QML; automated validation and theme preview run locally. Live UI states are not all visually verified. |
 
-## What "compatible" means here
-
-`tests/validate-config.py` is a package contract, not a copy of Omarchy's
-schema: it accepts a known subset of shell surface tokens and rejects
-typos or unknown keys. A version bump is only a problem for this theme if
-Omarchy renames or repurposes a token this theme sets in `shell.toml`, or
-if a new required section appears with no fallback. Additive changes
-(new optional sections, new tokens with defaults) do not require an
-update here.
-
-If you hit a breakage on a version not listed above, please open an
-issue with your `omarchy version` output.
+The package validator checks the keys this theme uses, not the entire Omarchy
+schema. Machine-wide `~/.config/omarchy/shell.toml` overrides can change the
+result. In 4.6, icons are managed separately with `omarchy icons`; the older
+`icons.theme` convention and legacy icon hook are not included in this release. Existing user-installed hooks remain under the user's control.

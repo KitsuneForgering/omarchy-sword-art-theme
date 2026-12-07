@@ -1,9 +1,18 @@
 # Sword Art Omarchy
 
 An [Omarchy](https://omarchy.org/) theme inspired by Season 1 of Sword Art
-Online — the black leather-and-steel look of Aincrad's system windows:
-carbon-black backgrounds textured like a woven coat, with the bright
-cyan-blue "Link Start" glow burning through the dark.
+Online: dark panels, cyan "Link Start" accents, and original AI-generated
+landscapes viewed from within Aincrad.
+
+| Terrace | Forest path |
+|---|---|
+| ![A terrace overlooking a valley and distant town beneath an Aincrad level](backgrounds/1-terraco.png) | ![A forest path toward a settlement beneath an Aincrad level](backgrounds/2-floresta.png) |
+
+The images above are still artwork. Each scene also has a separate animated
+wallpaper with subtle environmental effects. Use `omarchy theme bg-switcher`
+to choose between the still and animated versions. **A selected video keeps
+looping when background intros or global animations are disabled**; select its
+still counterpart to stop the motion.
 
 ## System interface
 
@@ -18,13 +27,12 @@ support for shell surface themes:
 - The polkit auth prompt, lock screen, and background/theme picker also
   carry the carbon/cyan treatment, with the same HP-red error state.
 
-The terminal palette and carbon wallpapers stay dark. The interface screenshots below show the applied theme; the background
-previews in the Backgrounds section show wallpaper artwork.
-Shell geometry follows Omarchy's components; this theme does not add custom
-HUD widgets or change window-manager settings.
+The terminal palette stays dark. Shell geometry follows Omarchy's components;
+the theme does not add custom HUD widgets or change window-manager settings.
 
-## Interface screenshots
+## Historical interface screenshots
 
+The following screenshots show the earlier design, not the landscapes above.
 Captured on Omarchy **4.0.3-1**, at **1920×1080**, with the repository's
 `shell.toml` applied. The local shell override sets `[font] base-size = 14`;
 bar layout and installed applications reflect the capture machine.
@@ -49,9 +57,8 @@ still require separate visual verification.
 ## Install
 
 This theme targets **Omarchy 4 (Quattro)** and its Quickshell interface.
-The shell tokens were checked against the installed **4.0.3-1** source;
-that is the compatibility reference, not a claim that every earlier 4.x
-release was tested. Omarchy 3 and older are not supported by this package.
+The shell tokens were checked against the installed **4.6.0-1** source;
+earlier version coverage is documented separately. Omarchy 3 and older are not supported by this package.
 See the [upstream Quattro overview](https://github.com/omacom/omarchy/pull/6231)
 for the shell transition, and [COMPATIBILITY.md](COMPATIBILITY.md) for
 which Omarchy versions have actually been checked.
@@ -59,14 +66,12 @@ which Omarchy versions have actually been checked.
 Check your installed version with `omarchy version`, then install:
 
 ```bash
-# Omarchy names this checkout "sword-art" from the repository URL and
-# applies it as part of installation.
-omarchy theme install https://github.com/KitsuneForgering/omarchy-sword-art-theme
+omarchy theme install https://github.com/KitsuneSemCalda/Sword-Art-Omarchy
 ```
 
-The application launcher shares the `[menu]` surface in `shell.toml`.
-Machine-wide overrides in `~/.config/omarchy/shell.toml` take precedence
-over theme values and can change the appearance.
+On Omarchy 4.6, menu and application grid surfaces use `[menu]`; the theme
+also supplies `[launcher]` values matching the current template. Machine-wide
+overrides in `~/.config/omarchy/shell.toml` take precedence.
 
 ## Palette
 
@@ -81,68 +86,64 @@ over theme values and can change the appearance.
 
 ## Icons
 
-Since Omarchy 4.6 a theme ships no icons of its own. Omarchy draws its icon
-set in the theme's colors, and you pick the set under Appearance > Icons.
+Omarchy 4.6 manages its app icon set separately from themes. Choose one with
+`omarchy icons list` and `omarchy icons set <name>`; compatible icon templates
+are colored from this theme's palette. The Papercraft icon roles use muted
+steel-cyan and rose while the interface keeps the brighter Link Start accent.
+GTK uses Adwaita icons in 4.6.
 
-### Upgrading from the icon theme hook
+### Upgrading from the old icon hook
 
-Earlier copies of this repository offered an optional `50-icon-theme` hook.
-It competes with the 4.6 icon sets, so remove it and the links it created:
+Earlier versions offered an optional `50-icon-theme` hook. It is no longer
+included in the theme and can conflict with Omarchy 4.6's icon sets. If you
+installed it previously, inspect `~/.config/omarchy/hooks/theme-set.d/50-icon-theme`
+before deciding whether to disable or remove it. The older hook could also
+create links and state under `~/.local/share/icons/.omarchy-theme-icons/` and
+`~/.local/state/omarchy/icon-theme-farm/`; review those paths before cleaning
+up anything, since they are part of your existing configuration.
 
-```bash
-rm -f ~/.config/omarchy/hooks/theme-set.d/50-icon-theme
-rm -rf ~/.local/share/icons/.omarchy-theme-icons ~/.local/state/omarchy/icon-theme-farm
-omarchy restart shell
-```
-
-The `papirus-icon-theme` package is no longer needed by this theme.
+The `papirus-icon-theme` package is no longer required by this theme. Keep it
+if another theme or application uses it.
 
 ## Backgrounds
 
-Three 4K wallpapers — carbon-fiber texture only, no HUD elements, no
-text. Just the material and a hint of ambient light, so icons and
-windows stay legible on top.
+Two original AI-generated scenes place the viewer inside an imagined Aincrad:
 
-<table>
-<tr>
-<td width="33%">
+- `1-terraco.png`: a stone terrace looking over a valley and distant town.
+- `2-floresta.png`: a forest path facing a settlement and the next floor above.
 
-![ember](backgrounds/1-ember.png)
-**`1-ember.png`**
-A quiet cyan glow low in the corner.
+Both use foreground, middle distance, and distant layers to suggest a place
+one can inhabit, rather than a view of the fortress from outside. They are
+artistic interpretations, not recreations of specific anime frames. See
+[ARTWORK.md](docs/ARTWORK.md) for sources, generation prompts and limitations.
 
-</td>
-<td width="33%">
+Each still is 1920 × 1080, enlarged from an AI-generated 1672 × 941 source;
+enlarging does not add native detail. Omarchy fills each monitor while
+preserving image proportions, cropping the edges when needed. At 800 × 600,
+the 16:9 still is center-cropped to 4:3; at 1600 × 900 and 1920 × 1080 it
+fits the display ratio. Different aspect ratios on multiple monitors may
+show different parts of the same image.
 
-![horizon](backgrounds/2-horizon.png)
-**`2-horizon.png`**
-The same glow, opposite corner.
+Each still has a matching short intro in `backgrounds/intros/`. Intros run
+when the background is selected if they and Hyprland animations are enabled;
+the still remains when animations are disabled. Control intros with:
 
-</td>
-<td width="33%">
+```bash
+omarchy theme bg intro enable
+omarchy theme bg intro disable
+```
 
-![void](backgrounds/3-void.png)
-**`3-void.png`**
-No glow at all — pure carbon.
+The two `*-animado.mp4` files are separate, continuously looping wallpapers.
+They keep the viewpoint fixed while small, slow atmospheric effects move
+locally; their motion is an interpretation inspired by Aincrad, not a claim
+about the anime's original animation. Choose a still or a loop with
+`omarchy theme bg-switcher`, or cycle with `omarchy theme bg next`.
 
-</td>
-</tr>
-</table>
-
-`backgrounds/omarchy.png` is the wordmark wallpaper included in the theme's
-background rotation, and `unlock.png` is the small logo mark shown on the
-Plymouth unlock screen — both share the same carbon/cyan treatment.
-
-`preview.png` is the compact preview for the Omarchy theme picker.
-
-Omarchy 4.6 replaced the Plymouth unlock screen with its own boot splash,
-colored from this theme's palette. `unlock.png` and `preview-unlock.png`
-are kept for older Omarchy 4 releases.
-
-![omarchy wordmark](backgrounds/omarchy.png)
-
-All backgrounds and UI marks are original, generated artwork — no frames or
-art from the anime were used.
+**A selected video loop continues even when global animations or background
+intros are disabled.** Select its still counterpart for a truly static
+background. The theme does not change your monitor, display scale or global
+animation preferences. Earlier original artwork is retained in
+`legacy-backgrounds/` and `legacy-generated-art/`, outside the wallpaper rotation.
 
 ## Fan project
 
@@ -152,8 +153,7 @@ Kawahara, ASCII Media Works, A-1 Pictures, Aniplex, or any other rights
 holder of the *Sword Art Online* franchise. "Sword Art Online," "Aincrad,"
 and related names and marks are trademarks of their respective owners,
 used here only to describe the visual inspiration for this theme. This
-repository distributes only original artwork and configuration files, and
-grants no rights to any *Sword Art Online* trademark or copyrighted asset.
+repository includes AI-generated artwork and grants no rights to any *Sword Art Online* trademark or copyrighted asset.
 
 ## Development
 
@@ -171,6 +171,7 @@ The checks cover TOML parsing, the semantic palette, required shell sections,
 unknown keys, color formats, alpha ranges, border widths, and image formats.
 The shell validator covers the subset used by this theme; extend its schema
 when adding new supported Omarchy tokens.
+
 
 ### Visual verification
 

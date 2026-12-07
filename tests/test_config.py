@@ -34,6 +34,18 @@ class ContrastTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validator.validate_contrast(colors, self.shell)
 
+    def test_low_contrast_icon_pair_fails(self):
+        colors = copy.deepcopy(self.colors)
+        colors["icon_main"] = colors["icon_body"]
+        with self.assertRaises(ValueError):
+            validator.validate_contrast(colors, self.shell)
+
+    def test_bad_icon_color_fails(self):
+        colors = copy.deepcopy(self.colors)
+        colors["icon_ink"] = "cyan"
+        with self.assertRaises(ValueError):
+            validator.validate_contrast(colors, self.shell)
+
     def test_low_contrast_shell_pair_fails(self):
         shell = copy.deepcopy(self.shell)
         shell["tooltip"]["text"] = shell["tooltip"]["background"]
@@ -41,10 +53,12 @@ class ContrastTests(unittest.TestCase):
             validator.validate_contrast(self.colors, shell)
 
     def test_low_contrast_selected_highlight_fails(self):
-        shell = copy.deepcopy(self.shell)
-        shell["menu"]["selected-text"] = shell["menu"]["background"]
-        with self.assertRaises(ValueError):
-            validator.validate_contrast(self.colors, shell)
+        for section in ("menu", "launcher"):
+            with self.subTest(section=section):
+                shell = copy.deepcopy(self.shell)
+                shell[section]["selected-text"] = shell[section]["background"]
+                with self.assertRaises(ValueError):
+                    validator.validate_contrast(self.colors, shell)
 
 
 class ShellValidationTests(unittest.TestCase):
@@ -78,11 +92,16 @@ class ShellValidationTests(unittest.TestCase):
                 validator.validate_shell(data)
 
     def test_unknown_and_missing_sections(self):
-        self.data["launcher"] = self.data["menu"]
+        self.data["unknown-surface"] = self.data["menu"]
         with self.assertRaises(ValueError):
             validator.validate_shell(self.data)
-        del self.data["launcher"]
+        del self.data["unknown-surface"]
         del self.data["menu"]
+        with self.assertRaises(ValueError):
+            validator.validate_shell(self.data)
+
+    def test_removed_image_picker_scrim_is_rejected(self):
+        self.data["image-picker"]["scrim"] = "#030304"
         with self.assertRaises(ValueError):
             validator.validate_shell(self.data)
 
